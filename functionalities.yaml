@@ -1,0 +1,126 @@
+# =============================================================================
+# Configuración de Funcionalidades - Frodo Export Tool
+# =============================================================================
+# Este archivo define las funcionalidades disponibles y sus componentes.
+# Formato YAML para mejor legibilidad y mantenimiento.
+#
+# Componentes disponibles:
+# - journeys: Árboles de autenticación y registro
+# - oauth2Clients: Clientes OAuth2/OIDC
+# - applications: Aplicaciones
+# - samlEntities: Entidades SAML
+# - samlCircles: Círculos de confianza SAML
+# - scripts: Scripts personalizados
+# - themes: Temas de interfaz de usuario
+# - emailTemplates: Plantillas de email
+# - agents: Agentes (Web Agent, IG Agent)
+# - services: Servicios de autenticación/autorización
+# - authzPolicies: Políticas de autorización
+# - authzPolicySets: Conjuntos de políticas
+# - authzResourceTypes: Tipos de recursos
+# - socialProviders: Proveedores de identidad social
+# - variables: Variables de entorno seguras (ESV)
+# - secrets: Secretos de entorno seguras (ESV)
+# - idmConfig: Configuraciones de IDM
+# - mappings: Mapeos de sincronización
+# =============================================================================
+
+funcionalidades:  
+  jwt:
+    nombre: "Autenticación JWT para M2M"
+    descripcion: "Autenticación para cuentas de servicio con JWT"
+    version: "1.0"
+    componentes:
+      am:
+        journeys:
+          - "CIdP_M2MJWTAuth_v1_0"
+        scripts:
+          - "CIdPGetPublicKey_V-1-0-1"
+          - "CIdPGetHeaderJwtProfile_V-1-0-0"
+          - "CIdPValidatePublicKey_JWTAuth_v1_0"
+          - "CIdPGetUserType_v1_0"
+  
+  passkeysUSA:
+    nombre: "Passkeys USA"
+    descripcion: "Configuración de passkeys/FIDO para entorno USA"
+    version: "1.0"
+    componentes:
+      am:
+        journeys:
+          - "CIdPUSAPassKeysOnboarding"
+          - "CIdPUSALoginPassKeys"
+        scripts:
+          - "CIdPGetHeaderKidInfo_V-1-0-4"
+          - "CIdPGetHeaderKidInfo_V-1-0-3"
+          - "CIdPValidatePublicKey_V-1-0-1"
+          - "CIdPUSAGetAAGUID_V-1-0-0"
+          - "CIdPinsertPasskeysInfo_V-1-0-0"
+          - "CIdPValidateUserInfo_V1-0-0"
+          - "CIdPGetPublicKey_V-1-0-0"
+      idm:
+        - "endpoint/passkeyUsa"
+        - "endpoint/publicKeyUtils"
+        - "endpoint/userUtils"
+        - "managed"
+        
+  global_login:
+    nombre: "Global Login"
+    descripcion: "Configuración de login global"
+    version: "1.0"
+    componentes:
+      am:
+        journeys:
+          - "CIdPGlobalLogin_V2-1-2"
+        scripts:
+          - "CIdPCheckHeadersForLogin_V1-0-0"
+          - "CIdPValidateSignedData_V-1-0-2"
+          
+  entraID:
+    nombre: "Microsoft Entra ID Integration"
+    descripcion: "Integración con Microsoft Entra ID como proveedor social"
+    version: "1.0"
+    componentes:
+      am:
+        socialProviders:
+          - "microsoft entraID"
+        journeys:
+          - "LoginAdminWithEntraid"
+        scripts:
+          - "CIdP Microsoft Profile Normalization"
+
+  fake:
+    nombre: "Funcionalidad de prueba"
+    descripcion: "Funcionalidad creada para pruebas internas"
+    version: "0.1"
+    componentes:
+      am:
+        oauth2Clients:
+          - "oauthClientConfidentialJWTProfile"
+        themes:
+          - "Highlander"
+        emailTemplates:
+          - "forgottenUsername"
+        agents:
+          - "ig-agent"
+        services:
+          - "authenticatorWebAuthnService"
+        authzPolicies:
+          - "CIdP_SignWithSoftToken"
+        authzPolicySets:
+          - "iPlanetAMWebAgentService"
+        socialProviders:
+          - "microsoft entraID"
+        cloudConfig:
+          - "all"
+      idm:
+        - "all"
+#      mapping:
+#        - "Fake_Mapping_V0_1"
+#      applications:
+#        - "Fake_Application_V0_1"
+#      samlEntities:
+#        - "Fake_SAML_Entity_V0_1"
+#      samlCircles:
+#        - "Fake_SAML_Circle_V0_1":
+#      authzResourceTypes:
+#        - "OAuth2 Scope"
